@@ -136,4 +136,4 @@ Microsoft Fabric: SQL database, Copy job, Lakehouse (Delta), Spark notebooks (Py
 
 ---
 
-**Author:** Zohaib, writing about Microsoft Fabric at [zohaibz.substack.com](https://orbitlake.substack.com)
+**Author:** Zohaib, writing about Microsoft Fabric at [orbitlake.substack.com](https://orbitlake.substack.com)
