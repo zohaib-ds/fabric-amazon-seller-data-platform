@@ -1,0 +1,164 @@
+{
+    "name": "pl_orchestrate_hourly",
+    "objectId": "40168a1a-a675-479d-bd07-d6ef5024f454",
+    "properties": {
+        "activities": [
+            {
+                "name": "Bronze copy",
+                "type": "InvokeCopyJob",
+                "dependsOn": [],
+                "policy": {
+                    "timeout": "0.12:00:00",
+                    "retry": 0,
+                    "retryIntervalInSeconds": 30,
+                    "secureOutput": false,
+                    "secureInput": false
+                },
+                "typeProperties": {
+                    "copyJobId": "4077b2a9-c302-4eaa-ada2-b5e3ca43efef",
+                    "workspaceId": "6b3d5bb0-28c2-4f37-a734-a75f03363845",
+                    "operationType": "RunCopyJob"
+                },
+                "externalReferences": {
+                    "connection": "e550a9fd-8ff6-415a-879d-045d75935b4b"
+                }
+            },
+            {
+                "name": "Silver",
+                "type": "TridentNotebook",
+                "dependsOn": [
+                    {
+                        "activity": "Bronze copy",
+                        "dependencyConditions": [
+                            "Succeeded"
+                        ]
+                    }
+                ],
+                "policy": {
+                    "timeout": "0.12:00:00",
+                    "retry": 0,
+                    "retryIntervalInSeconds": 30,
+                    "secureOutput": false,
+                    "secureInput": false
+                },
+                "typeProperties": {
+                    "notebookId": "8a57b178-5b0d-4647-9ee7-bc97de2f4e59",
+                    "workspaceId": "6b3d5bb0-28c2-4f37-a734-a75f03363845"
+                }
+            },
+            {
+                "name": "Ad reports",
+                "type": "TridentNotebook",
+                "dependsOn": [
+                    {
+                        "activity": "Silver",
+                        "dependencyConditions": [
+                            "Succeeded"
+                        ]
+                    }
+                ],
+                "policy": {
+                    "timeout": "0.12:00:00",
+                    "retry": 0,
+                    "retryIntervalInSeconds": 30,
+                    "secureOutput": false,
+                    "secureInput": false
+                },
+                "typeProperties": {
+                    "notebookId": "6597d59a-9cdf-4b08-b605-cb1f7a91c8c0",
+                    "workspaceId": "6b3d5bb0-28c2-4f37-a734-a75f03363845"
+                }
+            },
+            {
+                "name": "Clean ads",
+                "type": "RefreshDataflow",
+                "dependsOn": [
+                    {
+                        "activity": "Ad reports",
+                        "dependencyConditions": [
+                            "Succeeded"
+                        ]
+                    }
+                ],
+                "policy": {
+                    "timeout": "0.12:00:00",
+                    "retry": 0,
+                    "retryIntervalInSeconds": 30,
+                    "secureOutput": false,
+                    "secureInput": false
+                },
+                "typeProperties": {
+                    "dataflowId": "79b6f4c0-5aaf-4cff-8f82-d5233f3d6ab2",
+                    "workspaceId": "6b3d5bb0-28c2-4f37-a734-a75f03363845",
+                    "notifyOption": "NoNotification",
+                    "dataflowType": "DataflowFabric",
+                    "executeMashupQueriesOnly": true
+                }
+            },
+            {
+                "name": "Gold",
+                "type": "SqlServerStoredProcedure",
+                "dependsOn": [
+                    {
+                        "activity": "Clean ads",
+                        "dependencyConditions": [
+                            "Succeeded"
+                        ]
+                    }
+                ],
+                "policy": {
+                    "timeout": "0.12:00:00",
+                    "retry": 0,
+                    "retryIntervalInSeconds": 30,
+                    "secureOutput": false,
+                    "secureInput": false
+                },
+                "typeProperties": {
+                    "storedProcedureName": "[gold].[usp_load_gold]"
+                },
+                "linkedService": {
+                    "name": "wh_sellerops",
+                    "properties": {
+                        "annotations": [],
+                        "type": "DataWarehouse",
+                        "typeProperties": {
+                            "endpoint": "cfvcaz63rd7edoghfrjxh2u544-wbnt226cfa3u7jzuu5pqgnryiu.datawarehouse.fabric.microsoft.com",
+                            "artifactId": "7e073809-4688-4e1a-be0f-6da643b59b2d",
+                            "workspaceId": "6b3d5bb0-28c2-4f37-a734-a75f03363845"
+                        }
+                    }
+                }
+            },
+            {
+                "name": "Office365Email1",
+                "type": "Office365Email",
+                "dependsOn": [
+                    {
+                        "activity": "Gold",
+                        "dependencyConditions": [
+                            "Failed",
+                            "Skipped"
+                        ]
+                    }
+                ],
+                "policy": {
+                    "timeout": "0.12:00:00",
+                    "retry": 0,
+                    "retryIntervalInSeconds": 30,
+                    "secureOutput": false,
+                    "secureInput": false
+                },
+                "typeProperties": {
+                    "to": "contact@orbitlake.com",
+                    "subject": "Pipeline Orchestrator Hourly Report ",
+                    "body": "<p>@{activity('Gold').output}@{pipeline().Pipeline}@{pipeline().RunId}</p>"
+                },
+                "externalReferences": {
+                    "connection": "632cb8d9-10f0-49af-b41b-be877412e4a8"
+                }
+            }
+        ],
+        "lastModifiedByObjectId": "8f9e6e49-166c-480f-8fec-a80a43a98ed5",
+        "lastPublishTime": "2026-12-12T07:12:57Z"
+    }
+}

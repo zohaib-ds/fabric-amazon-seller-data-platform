@@ -1,0 +1,39 @@
+{
+    "name": "pl_simulator_hourly",
+    "objectId": "bed509a6-19b0-47aa-b0c7-cf321a96c94b",
+    "properties": {
+        "activities": [
+            {
+                "name": "Stored procedure1",
+                "type": "SqlServerStoredProcedure",
+                "dependsOn": [],
+                "policy": {
+                    "timeout": "0.12:00:00",
+                    "retry": 0,
+                    "retryIntervalInSeconds": 30,
+                    "secureOutput": false,
+                    "secureInput": false
+                },
+                "typeProperties": {
+                    "storedProcedureName": "[dbo].[usp_simulate_batch]"
+                },
+                "connectionSettings": {
+                    "name": "sellerops_db",
+                    "properties": {
+                        "annotations": [],
+                        "type": "FabricSqlDatabase",
+                        "typeProperties": {
+                            "workspaceId": "6b3d5bb0-28c2-4f37-a734-a75f03363845",
+                            "artifactId": "e479c21d-51e1-41e5-b1c0-1617356aac67"
+                        },
+                        "externalReferences": {
+                            "connection": "79ee4dd7-332c-49f5-af31-e7b72aec2f1d"
+                        }
+                    }
+                }
+            }
+        ],
+        "lastModifiedByObjectId": "8f9e6e49-166c-480f-8fec-a80a43a98ed5",
+        "lastPublishTime": "2026-12-10T15:49:19Z"
+    }
+}
