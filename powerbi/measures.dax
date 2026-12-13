@@ -1,0 +1,57 @@
+// =====================================================================
+// measures.dax
+// Semantic model: sm_sellerops (Direct Lake on OneLake, over wh_sellerops gold tables)
+//
+// Star schema:
+//   fact_orders   -> dim_date (date_key), dim_product (product_key), dim_marketplace (marketplace)
+//   fact_ad_daily -> dim_date (date_key), dim_product (product_key), dim_marketplace (marketplace)
+//   stock_risk    -> standalone snapshot (one row per product, "right now")
+//
+// Formatting:
+//   Currency ($ English (United States)): Net Revenue, Gross Profit, Ad Spend, Ad Sales, Profit After Ads
+//   Percentage: Return Rate, ACoS
+// =====================================================================
+
+
+// ---------- Table: fact_orders ----------
+
+// Sales after returns (returned orders count as 0)
+Net Revenue = SUM(fact_orders[net_revenue])
+
+// Number of orders
+Orders = COUNTROWS(fact_orders)
+
+// Revenue minus product cost (returned orders count as 0)
+Gross Profit = SUM(fact_orders[gross_profit])
+
+// Share of orders that were returned
+Return Rate =
+DIVIDE(
+    CALCULATE(COUNTROWS(fact_orders), fact_orders[is_returned] = TRUE()),
+    [Orders]
+)
+
+
+// ---------- Table: fact_ad_daily ----------
+
+// What the seller paid for ads (USD)
+Ad Spend = SUM(fact_ad_daily[spend_usd])
+
+// Sales Amazon attributes to ads (USD)
+Ad Sales = SUM(fact_ad_daily[ad_sales_usd])
+
+// Advertising Cost of Sales: ad spend / ad sales. Lower is better; above 100% = ads lose money
+ACoS = DIVIDE([Ad Spend], [Ad Sales])
+
+// What is left after product cost AND ad spend
+Profit After Ads = [Gross Profit] - [Ad Spend]
+
+
+// ---------- Table: stock_risk ----------
+
+// Products that will run out before a restock can arrive
+Products At Risk =
+CALCULATE(
+    COUNTROWS(stock_risk),
+    stock_risk[risk] IN { "High", "Out of stock" }
+)
